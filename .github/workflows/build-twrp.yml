@@ -51,15 +51,27 @@ jobs:
           rsync -a --exclude .git device_tree/ ~/twrp/device/coolpad/k69v1_64/
           ls -l ~/twrp/device/coolpad/k69v1_64/prebuilt
 
+      - name: ccache
+        uses: actions/cache@v4
+        with:
+          path: ~/.ccache
+          key: ccache-${{ github.run_id }}
+          restore-keys: |
+            ccache-
+
       - name: Build recovery
         run: |
           cd ~/twrp
           export LC_ALL=C
           export ALLOW_MISSING_DEPENDENCIES=true
           export WITH_TESTS=false
+          export USE_CCACHE=1
+          export CCACHE_DIR=$HOME/.ccache
+          export CCACHE_EXEC=$(command -v ccache || echo /usr/bin/ccache)
+          mkdir -p $CCACHE_DIR && $CCACHE_EXEC -M 4G || true
           export NINJA_STATUS="[%f/%t %es] "
           . build/envsetup.sh
-          lunch twrp_k69v1_64-user
+          lunch twrp_k69v1_64-userdebug
           OUT=out/target/product/k69v1_64
           m recoveryimage -j$(nproc) || true
           if [ ! -f "$OUT/recovery.img" ]; then
