@@ -56,8 +56,10 @@ jobs:
           cd ~/twrp
           export LC_ALL=C
           export ALLOW_MISSING_DEPENDENCIES=true
+          export WITH_TESTS=false
+          export NINJA_STATUS="[%f/%t %es] "
           . build/envsetup.sh
-          lunch twrp_k69v1_64-userdebug
+          lunch twrp_k69v1_64-user
           OUT=out/target/product/k69v1_64
           m recoveryimage -j$(nproc) || true
           if [ ! -f "$OUT/recovery.img" ]; then
