@@ -57,12 +57,12 @@ jobs:
           export LC_ALL=C
           export ALLOW_MISSING_DEPENDENCIES=true
           . build/envsetup.sh
-          lunch twrp_k69v1_64-eng
+          lunch twrp_k69v1_64-userdebug
           OUT=out/target/product/k69v1_64
-          mka recoveryimage -j$(nproc) || true
+          m recoveryimage -j$(nproc) || true
           if [ ! -f "$OUT/recovery.img" ]; then
             echo "::notice::recovery.img 未生成，改为编译 bootimage（A/B recovery-as-boot）"
-            mka bootimage -j$(nproc)
+            m bootimage -j$(nproc)
           fi
           ls -l "$OUT"/*.img || true
 
