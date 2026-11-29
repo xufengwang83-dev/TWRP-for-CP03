@@ -56,12 +56,7 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     bootctrl.mt6768
 
-PRODUCT_STATIC_BOOT_CONTROL_HAL := \
-    bootctrl.mt6768 \
-    libgptutils \
-    libz \
-    libcutils
-
+# PRODUCT_STATIC_BOOT_CONTROL_HAL 已被新 build 系统废弃（bootctrl 以 shared module 形式打包）
 PRODUCT_PACKAGES += \
     otapreopt_script \
     cppreopts.sh \
