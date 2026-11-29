@@ -1,0 +1,4 @@
+backup_patch_*/
+prebuilt/backup_*/
+*.img.bak
+out/
