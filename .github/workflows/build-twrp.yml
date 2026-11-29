@@ -58,20 +58,31 @@ jobs:
           export ALLOW_MISSING_DEPENDENCIES=true
           . build/envsetup.sh
           lunch twrp_k69v1_64-eng
-          mka recoveryimage -j$(nproc)
+          OUT=out/target/product/k69v1_64
+          mka recoveryimage -j$(nproc) || true
+          if [ ! -f "$OUT/recovery.img" ]; then
+            echo "::notice::recovery.img 未生成，改为编译 bootimage（A/B recovery-as-boot）"
+            mka bootimage -j$(nproc)
+          fi
+          ls -l "$OUT"/*.img || true
 
       - name: Collect artifacts
         run: |
           cd ~/twrp
           OUT=out/target/product/k69v1_64
-          ls -l $OUT/recovery.img
-          sha256sum $OUT/recovery.img > $OUT/recovery.img.sha256
+          if [ -f "$OUT/recovery.img" ]; then SRC="$OUT/recovery.img"
+          elif [ -f "$OUT/boot.img" ]; then SRC="$OUT/boot.img"
+          else echo "::error::没有生成任何可刷镜像"; ls -l "$OUT" || true; exit 1; fi
+          cp "$SRC" "$OUT/twrp_k69v1_64.img"
+          ls -l "$OUT/twrp_k69v1_64.img"
+          sha256sum "$OUT/twrp_k69v1_64.img" > "$OUT/twrp_k69v1_64.img.sha256"
+          cat "$OUT/twrp_k69v1_64.img.sha256"
           df -h /
 
       - uses: actions/upload-artifact@v4
         with:
           name: twrp-k69v1_64
           path: |
-            out/target/product/k69v1_64/recovery.img
-            out/target/product/k69v1_64/recovery.img.sha256
+            out/target/product/k69v1_64/twrp_k69v1_64.img
+            out/target/product/k69v1_64/twrp_k69v1_64.img.sha256
           if-no-files-found: error
